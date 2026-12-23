@@ -393,8 +393,6 @@ const Sidebar = ({
     timeLeft,
     statusMessage,
     onStop,
-    onPause,
-    onPlay,
     isPaused
 }) => {
     const [hoveredItem, setHoveredItem] = useState(null);
@@ -482,11 +480,6 @@ const Sidebar = ({
 
                     {/* Execution Controls in Sidebar */}
                     <div className="execution-controls-sidebar">
-                        {/* {!isRouteExecuting && isPaused ? (
-                            <button onClick={onPlay} className="resume-btn">Resume</button>
-                        ) : isRouteExecuting ? (
-                            <button onClick={onPause} className="pause-btn">Pause</button>
-                        ) : null} */}
                         <button onClick={onStop} className="stop-btn">Stop</button>
                     </div>
                 </div>

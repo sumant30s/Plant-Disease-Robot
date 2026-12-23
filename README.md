@@ -1,77 +1,49 @@
-# 🌱 AI-Powered Disease Detection & Precision Pesticide Spraying Robot
+# Plant Disease Robot
 
-## 📌 Overview
-This project focuses on building a smart agriculture robot that can detect plant diseases in real time and spray pesticide only where required. The system combines AI, IoT, and robotics to support precision farming and reduce manual effort in agriculture.
+A computer vision prototype connecting a camera, a Python detection service and a React monitoring dashboard. The repository includes prediction and control logic. It does not establish field accuracy, autonomous navigation performance or reductions in pesticide use.
 
-The robot continuously monitors crops using a camera and machine learning model. When a disease is detected, it activates a targeted spraying system. The robot can work in both autonomous and manual modes and provides live monitoring through a web dashboard.
+[Dashboard](src/components/Dashboard.jsx) · [Vision service](backend/app.py) · [Web client](src/services/firebase.js)
 
-This solution helps farmers reduce pesticide usage, improve crop health, and adopt modern smart farming techniques.
+## Architecture
 
----
+```mermaid
+flowchart LR
+  Camera --> OpenCV --> YOLO["YOLO · best.pt"]
+  YOLO --> Flask["Flask service"]
+  Flask -->|video and status| React["React dashboard"]
+  Flask -->|detection state| DB[("Firebase Realtime Database")]
+  DB -->|telemetry| React
+```
 
-## 🎯 Objectives
-- Detect plant diseases using AI and computer vision  
-- Spray pesticide only on infected crops  
-- Reduce pesticide wastage and environmental impact  
-- Enable autonomous and manual robot control  
-- Provide real-time monitoring through web dashboard  
-- Improve efficiency in precision farming  
+| Component | Responsibility |
+| --- | --- |
+| backend/app.py | Frame processing, detection logic, streaming and database requests |
+| src/components/Dashboard.jsx | Video, connection status and telemetry |
+| src/services/firebase.js | Web client initialization |
+| src/components/ManualControl.jsx | Control interface |
 
----
+The dashboard reads voltage and current values from Firebase. The backend writes relay state separately. The Flask service exposes `GET /video_feed` for video and `GET /status` for service state. A prediction alone cannot establish that any physical action occurred.
 
-## 🛠️ Tech Stack
+## Review the frontend locally
 
-### Hardware
-- Raspberry Pi / ESP32
-- Ultrasonic sensors
-- Camera module (IP camera)
-- DC motors & motor drivers
-- High-pressure spray system
-- Battery + solar support
+Use Node.js 22.12+ and npm. From the repository root, run the following to check the frontend build without starting the hardware service.
 
-### Software
-- Python
-- Machine Learning (YOLO / CNN)
-- OpenCV
-- Firebase / Cloud integration
-- ReactJS Dashboard
-- Embedded C / IoT programming
+```powershell
+npm ci
+npm run lint
+npm run build
+```
 
----
+The output is in `dist/`. Keep devices disconnected. Before running the dashboard, replace project-specific settings with an isolated test configuration and use mock telemetry. Never bundle an Admin SDK credential in the browser.
 
-## ⚙️ Key Features
-- 🤖 AI-based plant disease detection  
-- 💧 Automatic targeted pesticide spraying  
-- 📡 Live monitoring dashboard  
-- 🕹️ Manual + autonomous navigation  
-- 🔋 Energy-efficient system  
-- 🌾 Smart precision farming solution  
+## Backend and deployment limits
 
----
+The backend imports Flask, Flask-CORS, OpenCV, NumPy, Requests and Ultralytics. It expects a camera, trusted weights and a Firebase connection. This repository needs a tested dependency lockfile and isolated simulation mode before a reproducible demo can be provided. Keep the service off the public internet.
 
-## 📊 Project Impact
-- Reduces pesticide usage significantly  
-- Detects diseases at early stage  
-- Saves farmer time and labor  
-- Improves crop quality and yield  
-- Supports sustainable agriculture  
+## Verification plan
 
----
+- Use recorded, authorized sample frames with devices disconnected. Capture a labeled prediction and an empty frame.
+- Test camera loss, unavailable telemetry and stale data with simulated inputs. Check that failure states are displayed and no hardware calls occur.
+- Publish a screenshot with synthetic telemetry and no private URLs or identifiers. Record model version, dataset provenance and metrics before making performance claims.
 
-## 🚀 Future Enhancements
-- Mobile app integration  
-- GPS-based navigation  
-- Multi-disease detection model  
-- Fully autonomous field navigation  
-- Large-scale farm deployment  
-
----
-
-## 👨‍💻 Author
-**Sumant Shet**
-
-
----
-
-## ⭐ Support
-If you found this project useful, give it a star ⭐ on GitHub.
+Sumant Shet

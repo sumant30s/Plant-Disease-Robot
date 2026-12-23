@@ -546,7 +546,6 @@ const Dashboard = () => {
         detection_cooldown: 0,
         relay_logic: 'Real-time (1 when objects detected, 0 when no objects)'
     });
-    const [detectionHistory, setDetectionHistory] = useState([]);
     const [lastError, setLastError] = useState('');
     const [connectionStatus, setConnectionStatus] = useState('connecting');
     const [manualClearStatus, setManualClearStatus] = useState('');
@@ -587,28 +586,6 @@ const Dashboard = () => {
                     setIsFeedError(false);
                     setLastError('');
 
-                    // Add to detection history based on relay state changes
-                    if (response.data.last_relay_state !== null) {
-                        const detectionTime = new Date(response.data.last_detection_time * 1000);
-                        const newEntry = {
-                            type: response.data.last_relay_state === 1 ? 'Object Detected' : 'Area Clear',
-                            timestamp: detectionTime.toLocaleString(),
-                            status: response.data.last_relay_state === 1 ? 'active' : 'cleared',
-                            relayState: response.data.last_relay_state
-                        };
-
-                        setDetectionHistory(prev => {
-                            // Only add if timestamp is different or state changed
-                            const exists = prev.find(item =>
-                                Math.abs(new Date(item.timestamp).getTime() - detectionTime.getTime()) < 2000 &&
-                                item.relayState === newEntry.relayState
-                            );
-                            if (!exists && response.data.last_detection_time > 0) {
-                                return [newEntry, ...prev.slice(0, 9)]; // Keep last 10 entries
-                            }
-                            return prev;
-                        });
-                    }
                 })
                 .catch(error => {
                     console.error("Status API error:", error);
@@ -706,11 +683,11 @@ const Dashboard = () => {
 
         // Test by setting relay to 1
         axios.get(`${API_BASE_URL}/test_detection`)
-            .then(response => {
+            .then(() => {
                 setManualClearStatus('✅ Relay set to 1 (Test successful)');
                 setTimeout(() => setManualClearStatus(''), 3000);
             })
-            .catch(error => {
+            .catch(() => {
                 setManualClearStatus('❌ Test failed');
                 setTimeout(() => setManualClearStatus(''), 3000);
             });
@@ -721,19 +698,14 @@ const Dashboard = () => {
 
         // Clear by setting relay to 0
         axios.get(`${API_BASE_URL}/manual_clear`)
-            .then(response => {
+            .then(() => {
                 setManualClearStatus('✅ Relay set to 0 (Cleared)');
                 setTimeout(() => setManualClearStatus(''), 3000);
             })
-            .catch(error => {
+            .catch(() => {
                 setManualClearStatus('❌ Clear failed');
                 setTimeout(() => setManualClearStatus(''), 3000);
             });
-    };
-
-    const formatTimestamp = (timestamp) => {
-        if (!timestamp || timestamp === 0) return 'Never';
-        return new Date(timestamp * 1000).toLocaleString();
     };
 
     const getConnectionStatusIcon = () => {
