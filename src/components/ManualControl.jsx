@@ -4,8 +4,6 @@ import { ref, set } from 'firebase/database';
 import './ManualControl.css';
 
 const ManualControl = () => {
-    const [lastCommand, setLastCommand] = useState('');
-    const [commandTime, setCommandTime] = useState('');
     const [lastSprayCommand, setLastSprayCommand] = useState('');
     const [sprayCommandTime, setSprayCommandTime] = useState('');
 
@@ -18,8 +16,6 @@ const ManualControl = () => {
                 manual: true // Flag to indicate manual control
             });
 
-            setLastCommand(direction);
-            setCommandTime(new Date().toLocaleTimeString());
             console.log(`Manual command sent: ${direction}`);
         } catch (error) {
             console.error('Error sending direction to Firebase:', error);
@@ -36,8 +32,6 @@ const ManualControl = () => {
                 manual: true
             });
 
-            setLastCommand('IDLE');
-            setCommandTime(new Date().toLocaleTimeString());
             console.log('Robot set to idle');
         } catch (error) {
             console.error('Error setting robot to idle:', error);
@@ -116,17 +110,6 @@ const ManualControl = () => {
                         </div>
                     </div>
 
-                    {/* {lastCommand && (
-                        <div className="command-status">
-                            <div className="status-indicator">
-                                <h3>Last Command</h3>
-                                <div className="status-details">
-                                    <span className="command-sent">Command: <strong>{lastCommand}</strong></span>
-                                    <span className="command-timestamp">Time: {commandTime}</span>
-                                </div>
-                            </div>
-                        </div>
-                    )} */}
 
                     {/* Spray Control Section */}
                     <div className="spray-control-section" style={{ marginTop: '30px' }}>
